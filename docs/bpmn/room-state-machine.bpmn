@@ -1,0 +1,216 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_RoomStateMachine" targetNamespace="urn:clawhunt:2710:room-state" exporter="roomstatemachine 1.0">
+  <bpmn:process id="Process_RoomStateMachine" name="房态状态机" isExecutable="false">
+    <bpmn:documentation>8 个房态的完整状态机；每条转换的 sequenceFlow 以 name 标注触发事件。</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_RoomState" name="房态变更受理"/>
+    <bpmn:task id="State_VACANT" name="空置可租">
+      <bpmn:documentation>STATE:VACANT</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="State_RESERVED" name="预留">
+      <bpmn:documentation>STATE:RESERVED</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="State_SIGNED_PENDING_MOVEIN" name="已签约待入驻">
+      <bpmn:documentation>STATE:SIGNED_PENDING_MOVEIN</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="State_LEASED" name="在租">
+      <bpmn:documentation>STATE:LEASED</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="State_EXPIRING" name="即将到期">
+      <bpmn:documentation>STATE:EXPIRING</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="State_MOVING_OUT" name="退租中">
+      <bpmn:documentation>STATE:MOVING_OUT</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="State_MAINTENANCE" name="维修停用">
+      <bpmn:documentation>STATE:MAINTENANCE</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="State_NOT_RENTABLE" name="不可租">
+      <bpmn:documentation>STATE:NOT_RENTABLE</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_T1" name="招商申请预留" sourceRef="State_VACANT" targetRef="State_RESERVED">
+      <bpmn:documentation>TRANSITION:T1</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:intermediateCatchEvent id="Timer_T2" name="定时事件：预留到期自动释放">
+      <bpmn:timerEventDefinition id="TimerDef_T2">
+        <bpmn:timeDuration>PT168H</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+      <bpmn:documentation>TIMER:PT7D</bpmn:documentation>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_T2_in" name="预留到期自动释放" sourceRef="State_RESERVED" targetRef="Timer_T2">
+      <bpmn:documentation>TRANSITION:T2</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T2_out" name="预留到期自动释放" sourceRef="Timer_T2" targetRef="State_VACANT">
+      <bpmn:documentation>TRANSITION:T2</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T3" name="签约确认" sourceRef="State_RESERVED" targetRef="State_SIGNED_PENDING_MOVEIN">
+      <bpmn:documentation>TRANSITION:T3</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T4" name="完成入驻" sourceRef="State_SIGNED_PENDING_MOVEIN" targetRef="State_LEASED">
+      <bpmn:documentation>TRANSITION:T4</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:intermediateCatchEvent id="Timer_T5" name="定时事件：合同到期前 90 天自动标记">
+      <bpmn:timerEventDefinition id="TimerDef_T5">
+        <bpmn:timeDuration>PT0S</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+      <bpmn:documentation>TIMER:PT90D OFFSET</bpmn:documentation>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_T5_in" name="合同到期前 90 天自动标记" sourceRef="State_LEASED" targetRef="Timer_T5">
+      <bpmn:documentation>TRANSITION:T5</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T5_out" name="合同到期前 90 天自动标记" sourceRef="Timer_T5" targetRef="State_EXPIRING">
+      <bpmn:documentation>TRANSITION:T5</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T6" name="续约确认" sourceRef="State_EXPIRING" targetRef="State_LEASED">
+      <bpmn:documentation>TRANSITION:T6</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T7" name="退租申请提交" sourceRef="State_LEASED" targetRef="State_MOVING_OUT">
+      <bpmn:documentation>TRANSITION:T7</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T8" name="退租申请提交" sourceRef="State_EXPIRING" targetRef="State_MOVING_OUT">
+      <bpmn:documentation>TRANSITION:T8</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T9" name="验房完成恢复空置可租" sourceRef="State_MOVING_OUT" targetRef="State_VACANT">
+      <bpmn:documentation>TRANSITION:T9</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T10" name="运营报修" sourceRef="State_VACANT" targetRef="State_MAINTENANCE">
+      <bpmn:documentation>TRANSITION:T10</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T11" name="运营报修" sourceRef="State_RESERVED" targetRef="State_MAINTENANCE">
+      <bpmn:documentation>TRANSITION:T11</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T12" name="运营报修" sourceRef="State_SIGNED_PENDING_MOVEIN" targetRef="State_MAINTENANCE">
+      <bpmn:documentation>TRANSITION:T12</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T13" name="运营报修" sourceRef="State_LEASED" targetRef="State_MAINTENANCE">
+      <bpmn:documentation>TRANSITION:T13</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T14" name="运营报修" sourceRef="State_EXPIRING" targetRef="State_MAINTENANCE">
+      <bpmn:documentation>TRANSITION:T14</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T15" name="运营报修" sourceRef="State_NOT_RENTABLE" targetRef="State_MAINTENANCE">
+      <bpmn:documentation>TRANSITION:T15</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T16" name="维修完成恢复变更前状态" sourceRef="State_MAINTENANCE" targetRef="State_VACANT">
+      <bpmn:documentation>TRANSITION:T16</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T17" name="维修完成恢复变更前状态" sourceRef="State_MAINTENANCE" targetRef="State_RESERVED">
+      <bpmn:documentation>TRANSITION:T17</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T18" name="维修完成恢复变更前状态" sourceRef="State_MAINTENANCE" targetRef="State_SIGNED_PENDING_MOVEIN">
+      <bpmn:documentation>TRANSITION:T18</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T19" name="维修完成恢复变更前状态" sourceRef="State_MAINTENANCE" targetRef="State_LEASED">
+      <bpmn:documentation>TRANSITION:T19</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T20" name="维修完成恢复变更前状态" sourceRef="State_MAINTENANCE" targetRef="State_EXPIRING">
+      <bpmn:documentation>TRANSITION:T20</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T21" name="维修完成恢复变更前状态" sourceRef="State_MAINTENANCE" targetRef="State_NOT_RENTABLE">
+      <bpmn:documentation>TRANSITION:T21</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T22" name="设为不可租" sourceRef="State_VACANT" targetRef="State_NOT_RENTABLE">
+      <bpmn:documentation>TRANSITION:T22</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_T23" name="恢复可租" sourceRef="State_NOT_RENTABLE" targetRef="State_VACANT">
+      <bpmn:documentation>TRANSITION:T23</bpmn:documentation>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="EndEvent_RoomState" name="房态变更结束"/>
+  </bpmn:process>
+  <bpmn:process id="Process_RoomChangeSwimlane" name="房态变更申请与确认泳道图" isExecutable="false">
+    <bpmn:documentation>泳道到岗位：招商、会员经理、前台、运营、财务、会员空间平台；系统自动变更单独标注。</bpmn:documentation>
+    <bpmn:laneSet id="LaneSet_RoomChange">
+      <bpmn:lane id="Lane_investment" name="招商">
+        <bpmn:flowNodeRef>Task_investment_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_investment_2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_member_manager" name="会员经理">
+        <bpmn:flowNodeRef>Task_member_manager_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_member_manager_2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_member_manager_3</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_front_desk" name="前台">
+        <bpmn:flowNodeRef>Task_front_desk_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_front_desk_2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_operations" name="运营">
+        <bpmn:flowNodeRef>Task_operations_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_operations_2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_finance" name="财务">
+        <bpmn:flowNodeRef>Task_finance_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_finance_2</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_platform" name="会员空间平台">
+        <bpmn:flowNodeRef>Task_platform_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_platform_2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_platform_3</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:task id="Task_investment_1" name="提交预留申请"/>
+    <bpmn:task id="Task_investment_2" name="提交扩租/换房意向"/>
+    <bpmn:task id="Task_member_manager_1" name="签约确认"/>
+    <bpmn:task id="Task_member_manager_2" name="受理退租申请"/>
+    <bpmn:task id="Task_member_manager_3" name="续约确认"/>
+    <bpmn:task id="Task_front_desk_1" name="入驻核验"/>
+    <bpmn:task id="Task_front_desk_2" name="退租验房"/>
+    <bpmn:task id="Task_operations_1" name="报修登记"/>
+    <bpmn:task id="Task_operations_2" name="维修完成恢复"/>
+    <bpmn:task id="Task_finance_1" name="收款确认"/>
+    <bpmn:task id="Task_finance_2" name="押金结算"/>
+    <bpmn:task id="Task_platform_1" name="定时扫描预留到期" data-system-auto="true"/>
+    <bpmn:task id="Task_platform_2" name="定时扫描到期前90天" data-system-auto="true"/>
+    <bpmn:task id="Task_platform_3" name="系统自动变更落库" data-system-auto="true"/>
+    <bpmn:startEvent id="StartEvent_Swimlane" name="变更申请"/>
+    <bpmn:endEvent id="EndEvent_Swimlane" name="变更确认"/>
+  </bpmn:process>
+  <bpmn:process id="Process_RoomChangeParallel" name="扩租/缩租/换房并行网关" isExecutable="false">
+    <bpmn:documentation>扩租、缩租、换房都用并行网关表示两个房间同时变更。</bpmn:documentation>
+    <bpmn:startEvent id="StartEvent_Parallel" name="多房间变更发起"/>
+    <bpmn:subProcess id="SubProcess_SCN_EXPAND" name="扩租场景">
+      <bpmn:parallelGateway id="Gateway_SCN_EXPAND_split" name="扩租并行拆分">
+        <bpmn:documentation>PARALLEL_SPLIT:SCN_EXPAND</bpmn:documentation>
+      </bpmn:parallelGateway>
+      <bpmn:parallelGateway id="Gateway_SCN_EXPAND_join" name="扩租并行汇合">
+        <bpmn:documentation>PARALLEL_JOIN:SCN_EXPAND</bpmn:documentation>
+      </bpmn:parallelGateway>
+      <bpmn:task id="Task_SCN_EXPAND_room1" name="原房间变更"/>
+      <bpmn:task id="Task_SCN_EXPAND_room2" name="新增房间变更"/>
+      <bpmn:sequenceFlow id="Flow_SCN_EXPAND_split_1" sourceRef="Gateway_SCN_EXPAND_split" targetRef="Task_SCN_EXPAND_room1"/>
+      <bpmn:sequenceFlow id="Flow_SCN_EXPAND_split_2" sourceRef="Gateway_SCN_EXPAND_split" targetRef="Task_SCN_EXPAND_room2"/>
+      <bpmn:sequenceFlow id="Flow_SCN_EXPAND_join_1" sourceRef="Task_SCN_EXPAND_room1" targetRef="Gateway_SCN_EXPAND_join"/>
+      <bpmn:sequenceFlow id="Flow_SCN_EXPAND_join_2" sourceRef="Task_SCN_EXPAND_room2" targetRef="Gateway_SCN_EXPAND_join"/>
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_SCN_EXPAND_prev" sourceRef="StartEvent_Parallel" targetRef="SubProcess_SCN_EXPAND"/>
+    <bpmn:subProcess id="SubProcess_SCN_SHRINK" name="缩租场景">
+      <bpmn:parallelGateway id="Gateway_SCN_SHRINK_split" name="缩租并行拆分">
+        <bpmn:documentation>PARALLEL_SPLIT:SCN_SHRINK</bpmn:documentation>
+      </bpmn:parallelGateway>
+      <bpmn:parallelGateway id="Gateway_SCN_SHRINK_join" name="缩租并行汇合">
+        <bpmn:documentation>PARALLEL_JOIN:SCN_SHRINK</bpmn:documentation>
+      </bpmn:parallelGateway>
+      <bpmn:task id="Task_SCN_SHRINK_room1" name="原房间变更"/>
+      <bpmn:task id="Task_SCN_SHRINK_room2" name="退还房间变更"/>
+      <bpmn:sequenceFlow id="Flow_SCN_SHRINK_split_1" sourceRef="Gateway_SCN_SHRINK_split" targetRef="Task_SCN_SHRINK_room1"/>
+      <bpmn:sequenceFlow id="Flow_SCN_SHRINK_split_2" sourceRef="Gateway_SCN_SHRINK_split" targetRef="Task_SCN_SHRINK_room2"/>
+      <bpmn:sequenceFlow id="Flow_SCN_SHRINK_join_1" sourceRef="Task_SCN_SHRINK_room1" targetRef="Gateway_SCN_SHRINK_join"/>
+      <bpmn:sequenceFlow id="Flow_SCN_SHRINK_join_2" sourceRef="Task_SCN_SHRINK_room2" targetRef="Gateway_SCN_SHRINK_join"/>
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_SCN_SHRINK_prev" sourceRef="SubProcess_SCN_EXPAND" targetRef="SubProcess_SCN_SHRINK"/>
+    <bpmn:subProcess id="SubProcess_SCN_SWAP" name="换房场景">
+      <bpmn:parallelGateway id="Gateway_SCN_SWAP_split" name="换房并行拆分">
+        <bpmn:documentation>PARALLEL_SPLIT:SCN_SWAP</bpmn:documentation>
+      </bpmn:parallelGateway>
+      <bpmn:parallelGateway id="Gateway_SCN_SWAP_join" name="换房并行汇合">
+        <bpmn:documentation>PARALLEL_JOIN:SCN_SWAP</bpmn:documentation>
+      </bpmn:parallelGateway>
+      <bpmn:task id="Task_SCN_SWAP_room1" name="原房间变更"/>
+      <bpmn:task id="Task_SCN_SWAP_room2" name="目标房间变更"/>
+      <bpmn:sequenceFlow id="Flow_SCN_SWAP_split_1" sourceRef="Gateway_SCN_SWAP_split" targetRef="Task_SCN_SWAP_room1"/>
+      <bpmn:sequenceFlow id="Flow_SCN_SWAP_split_2" sourceRef="Gateway_SCN_SWAP_split" targetRef="Task_SCN_SWAP_room2"/>
+      <bpmn:sequenceFlow id="Flow_SCN_SWAP_join_1" sourceRef="Task_SCN_SWAP_room1" targetRef="Gateway_SCN_SWAP_join"/>
+      <bpmn:sequenceFlow id="Flow_SCN_SWAP_join_2" sourceRef="Task_SCN_SWAP_room2" targetRef="Gateway_SCN_SWAP_join"/>
+    </bpmn:subProcess>
+    <bpmn:sequenceFlow id="Flow_SCN_SWAP_prev" sourceRef="SubProcess_SCN_SHRINK" targetRef="SubProcess_SCN_SWAP"/>
+    <bpmn:endEvent id="EndEvent_Parallel" name="多房间变更完成"/>
+  </bpmn:process>
+</bpmn:definitions>

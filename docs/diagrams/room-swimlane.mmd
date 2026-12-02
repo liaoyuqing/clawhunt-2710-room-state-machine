@@ -1,0 +1,28 @@
+flowchart LR
+    subgraph investment[招商]
+        investment_1[提交预留申请]
+        investment_2[提交扩租/换房意向]
+    end
+    subgraph member_manager[会员经理]
+        member_manager_1[签约确认]
+        member_manager_2[受理退租申请]
+        member_manager_3[续约确认]
+    end
+    subgraph front_desk[前台]
+        front_desk_1[入驻核验]
+        front_desk_2[退租验房]
+    end
+    subgraph operations[运营]
+        operations_1[报修登记]
+        operations_2[维修完成恢复]
+    end
+    subgraph finance[财务]
+        finance_1[收款确认]
+        finance_2[押金结算]
+    end
+    subgraph platform[会员空间平台]
+        platform_1[定时扫描预留到期]
+        platform_2[定时扫描到期前90天]
+        platform_3[系统自动变更落库]
+    end
+    platform_1 -. 系统自动 .-> platform_3

@@ -1,0 +1,17 @@
+﻿== build ==
+BPMN: docs\bpmn\room-state-machine.bpmn
+ROW AC1 房态数量 expected=8 measured=8 OK
+ROW AC1 状态标签与枚举一致 expected=True measured=True OK
+ROW AC1 每条转换标注触发事件(覆盖率) expected=1.0 measured=1.0 OK
+ROW AC1 权限表非法转换禁止组数 expected=33 measured=33 OK
+ROW AC2 定时事件数量 expected=2 measured=2 OK
+ROW AC2 含到期前90天自动标记 expected=True measured=True OK
+ROW AC2 含预留到期自动释放 expected=True measured=True OK
+ROW AC3 并行网关数量 expected=6 measured=6 OK
+ROW AC3 并行场景数量 expected=3 measured=3 OK
+ROW AC3 每场景两房间同时变更 expected=True measured=True OK
+ROW AC4 泳道岗位数量 expected=6 measured=6 OK
+ROW AC4 系统自动变更单独标注 expected=True measured=True OK
+ROW AC4 权限表覆盖岗位数 expected=6 measured=6 OK
+ROW AC4 变更日志字段数 expected=7 measured=7 OK
+rows: 14 mismatches: 0

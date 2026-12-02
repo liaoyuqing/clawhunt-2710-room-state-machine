@@ -1,0 +1,34 @@
+stateDiagram-v2
+    VACANT : 空置可租
+    RESERVED : 预留
+    SIGNED_PENDING_MOVEIN : 已签约待入驻
+    LEASED : 在租
+    EXPIRING : 即将到期
+    MOVING_OUT : 退租中
+    MAINTENANCE : 维修停用
+    NOT_RENTABLE : 不可租
+    [*] --> VACANT
+    VACANT --> [*]
+    VACANT --> RESERVED : 招商申请预留
+    RESERVED --> VACANT : 预留到期自动释放
+    RESERVED --> SIGNED_PENDING_MOVEIN : 签约确认
+    SIGNED_PENDING_MOVEIN --> LEASED : 完成入驻
+    LEASED --> EXPIRING : 合同到期前 90 天自动标记
+    EXPIRING --> LEASED : 续约确认
+    LEASED --> MOVING_OUT : 退租申请提交
+    EXPIRING --> MOVING_OUT : 退租申请提交
+    MOVING_OUT --> VACANT : 验房完成恢复空置可租
+    VACANT --> MAINTENANCE : 运营报修
+    RESERVED --> MAINTENANCE : 运营报修
+    SIGNED_PENDING_MOVEIN --> MAINTENANCE : 运营报修
+    LEASED --> MAINTENANCE : 运营报修
+    EXPIRING --> MAINTENANCE : 运营报修
+    NOT_RENTABLE --> MAINTENANCE : 运营报修
+    MAINTENANCE --> VACANT : 维修完成恢复变更前状态
+    MAINTENANCE --> RESERVED : 维修完成恢复变更前状态
+    MAINTENANCE --> SIGNED_PENDING_MOVEIN : 维修完成恢复变更前状态
+    MAINTENANCE --> LEASED : 维修完成恢复变更前状态
+    MAINTENANCE --> EXPIRING : 维修完成恢复变更前状态
+    MAINTENANCE --> NOT_RENTABLE : 维修完成恢复变更前状态
+    VACANT --> NOT_RENTABLE : 设为不可租
+    NOT_RENTABLE --> VACANT : 恢复可租

@@ -1,0 +1,31 @@
+flowchart TD
+    subgraph SCN_EXPAND[扩租 场景]
+        SCN_EXPAND_split{{并行拆分}}
+        SCN_EXPAND_join{{并行汇合}}
+        SCN_EXPAND_room1[原房间变更]
+        SCN_EXPAND_split --> SCN_EXPAND_room1
+        SCN_EXPAND_room1 --> SCN_EXPAND_join
+        SCN_EXPAND_room2[新增房间变更]
+        SCN_EXPAND_split --> SCN_EXPAND_room2
+        SCN_EXPAND_room2 --> SCN_EXPAND_join
+    end
+    subgraph SCN_SHRINK[缩租 场景]
+        SCN_SHRINK_split{{并行拆分}}
+        SCN_SHRINK_join{{并行汇合}}
+        SCN_SHRINK_room1[原房间变更]
+        SCN_SHRINK_split --> SCN_SHRINK_room1
+        SCN_SHRINK_room1 --> SCN_SHRINK_join
+        SCN_SHRINK_room2[退还房间变更]
+        SCN_SHRINK_split --> SCN_SHRINK_room2
+        SCN_SHRINK_room2 --> SCN_SHRINK_join
+    end
+    subgraph SCN_SWAP[换房 场景]
+        SCN_SWAP_split{{并行拆分}}
+        SCN_SWAP_join{{并行汇合}}
+        SCN_SWAP_room1[原房间变更]
+        SCN_SWAP_split --> SCN_SWAP_room1
+        SCN_SWAP_room1 --> SCN_SWAP_join
+        SCN_SWAP_room2[目标房间变更]
+        SCN_SWAP_split --> SCN_SWAP_room2
+        SCN_SWAP_room2 --> SCN_SWAP_join
+    end

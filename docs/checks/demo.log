@@ -1,0 +1,7 @@
+﻿开始: VACANT
+当前: EXPIRING
+   VACANT -> RESERVED | 招商申请预留 | 招商
+   RESERVED -> SIGNED_PENDING_MOVEIN | 签约确认 | 会员经理
+   SIGNED_PENDING_MOVEIN -> LEASED | 完成入驻 | 前台
+   LEASED -> EXPIRING | 合同到期前 90 天自动标记 | system
+拒绝非法转换: illegal transition EXPIRING -> VACANT by role 招商

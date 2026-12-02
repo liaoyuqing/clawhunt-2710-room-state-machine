@@ -1,0 +1,9 @@
+﻿BPMN written: docs\bpmn\room-state-machine.bpmn
+diagram written: state_mmd -> docs\diagrams\room-state-machine.mmd
+diagram written: swimlane_mmd -> docs\diagrams\room-swimlane.mmd
+diagram written: parallel_mmd -> docs\diagrams\room-parallel.mmd
+diagram written: state_png -> docs\diagrams\room-state-machine.png
+diagram written: swimlane_png -> docs\diagrams\room-swimlane.png
+diagram written: swimlane_pdf -> docs\diagrams\room-swimlane.pdf
+diagram written: parallel_png -> docs\diagrams\room-parallel.png
+docs written: permission matrix + change-log fields + step table
